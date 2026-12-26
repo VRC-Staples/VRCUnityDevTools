@@ -25,6 +25,19 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          ref: dev
+
+      - name: Verify publication history and annotated tags
+        id: privacy
+        shell: bash
+        env:
+          EXPECTED: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          source_sha=$(git rev-parse --verify HEAD)
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then test "$source_sha" = "$EXPECTED"; fi
+          bash .github/verify-commit-identity.sh '' "$source_sha" --tags
+          echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
 
       - name: Resolve package metadata
         id: resolve
@@ -102,6 +115,7 @@ jobs:
             ${{ env.unitypackage_file }}
             ${{ env.package_path }}/package.json
           tag_name: nightly
+          target_commitish: ${{ steps.privacy.outputs.sha }}
           name: nightly
           prerelease: true
           body_path: release_notes.md
