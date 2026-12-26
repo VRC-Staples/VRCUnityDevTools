@@ -32,7 +32,7 @@ jobs:
       IS_HOTFIX: "${{ inputs.hotfix || 'false' }}"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Resolve package metadata
         id: resolve
@@ -275,7 +275,7 @@ jobs:
       release_version: ${{ needs.setup.outputs.version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
@@ -340,7 +340,7 @@ jobs:
           tag: ${{ env.release_version }}
 
       - name: Create release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             ${{ env.zip_file }}
@@ -369,19 +369,19 @@ jobs:
       path_to_ci: ci
     steps:
       - name: Checkout local repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Checkout automation repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: vrchat-community/package-list-action
           path: ${{ env.path_to_ci }}
           clean: false
 
       - name: Restore cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ${{ env.path_to_ci }}/.nuke/temp
@@ -394,6 +394,7 @@ jobs:
           --root ${{ env.path_to_ci }}
           --list-publish-directory $GITHUB_WORKSPACE/${{ env.list_publish_directory }}
           --current-package-name ${{ env.package_name }}
+          --source-filename "${{ github.workspace }}/source.json"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -432,10 +433,10 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ env.list_publish_directory }}
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
